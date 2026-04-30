@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Organizador de Extras · Controle de Horas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #f4f7fc;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            padding: 20px 16px 48px;
+            color: #1e2a3e;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        /* cabeçalho */
+        .header {
+            margin-bottom: 28px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 650;
+            background: linear-gradient(135deg, #1e5a6b, #0b3b48);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 0.85rem;
+            color: #4f6f8f;
+            margin-top: 8px;
+            font-weight: 450;
+        }
+
+        /* cards */
+        .card {
+            background: white;
+            border-radius: 32px;
+            padding: 22px 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.03);
+            margin-bottom: 24px;
+            border: 1px solid #e9eff5;
+            transition: all 0.2s;
+        }
+
+        .form-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: flex-end;
+        }
+
+        .input-group {
+            flex: 1 0 130px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #4a6a86;
+        }
+
+        input, select, button {
+            font-family: inherit;
+            font-size: 0.9rem;
+            border-radius: 20px;
+            padding: 10px 14px;
+            border: 1px solid #e2eaf1;
+            background: white;
+            transition: 0.2s;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="%234f6f8f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>');
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44,125,160,0.12);
+        }
+
+        button {
+            background: #1f3e48;
+            color: white;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.15s;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: #1e5a6b;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #cbdde9;
+            color: #1f3e48;
+            box-shadow: none;
+        }
+
+        .btn-danger {
+            background: #fff4f2;
+            color: #b13e3e;
+            border: 1px solid #ffded9;
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            border-radius: 40px;
+        }
+
+        /* tabela / lista de registros */
+        .registros-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .badge-count {
+            background: #e6f0f5;
+            padding: 5px 14px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #1c5a6b;
+        }
+
+        .lista-registros {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .registro-item {
+            background: #ffffff;
+            border-radius: 28px;
+            border: 1px solid #eaf0f6;
+            padding: 16px;
+            transition: 0.1s ease;
+        }
+
+        .registro-info {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .data-hora {
+            font-weight: 650;
+            font-size: 1rem;
+            background: #f0f6fa;
+            padding: 5px 14px;
+            border-radius: 40px;
+            display: inline-block;
+        }
+
+        .extra-badge {
+            font-size: 0.7rem;
+            background: #e2f3e8;
+            color: #1f7840;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+
+        .desc-dia {
+            font-size: 0.74rem;
+            color: #496f8b;
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .registro-acoes {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .image-preview {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .thumb-img {
+            max-width: 70px;
+            max-height: 70px;
+            border-radius: 20px;
+            border: 1px solid #e2eaf1;
+            object-fit: cover;
+        }
+
+        .btn-icon {
+            background: transparent;
+            padding: 6px;
+            box-shadow: none;
+            color: #5c7f98;
+        }
+
+        hr {
+            margin: 18px 0;
+            border: 0;
+            height: 1px;
+            background: #e9f0f5;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 16px 12px;
+            }
+            .form-grid {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .input-group {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📋 Organizador de Extras</h1>
+        <p>Agora seu registro de extras ficou mais fácil e organizado</p>
+    </div>
+
+    <!-- FORMULÁRIO DE REGISTRO -->
+    <div class="card">
+        <div style="margin-bottom: 18px; font-weight: 550; font-size: 1rem;">➕ Novo registro de ponto</div>
+        <div class="form-grid">
+            <div class="input-group">
+                <label>DIA</label>
+                <input type="number" id="dia" placeholder="dd" min="1" max="31" value="1">
+            </div>
+            <div class="input-group">
+                <label>MÊS (nome)</label>
+                <select id="mesSelect">
+                    <option value="1">Janeiro</option>
+                    <option value="2">Fevereiro</option>
+                    <option value="3">Março</option>
+                    <option value="4">Abril</option>
+                    <option value="5">Maio</option>
+                    <option value="6">Junho</option>
+                    <option value="7">Julho</option>
+                    <option value="8">Agosto</option>
+                    <option value="9">Setembro</option>
+                    <option value="10">Outubro</option>
+                    <option value="11">Novembro</option>
+                    <option value="12">Dezembro</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>ANO</label>
+                <input type="number" id="ano" placeholder="aaaa" value="2025">
+            </div>
+            <div class="input-group">
+                <label>HORA</label>
+                <input type="number" id="hora" placeholder="0-23" min="0" max="23" value="8">
+            </div>
+            <div class="input-group">
+                <label>MINUTO</label>
+                <input type="number" id="minuto" placeholder="0-59" min="0" max="59" value="0">
+            </div>
+            <div class="input-group">
+                <label>&nbsp;</label>
+                <button id="btnAdicionar" class="btn-primary">✓ Registrar ponto</button>
+            </div>
+        </div>
+        <div style="font-size: 0.7rem; color: #6684a2; margin-top: 16px; padding-left: 5px;">
+            ⚡ Após 17h (seg-sex) +60% • Sábado +67% • Domingo/Feriado +100%
+        </div>
+    </div>
+
+    <!-- LISTAGEM + CONTROLES -->
+    <div class="card" style="padding-bottom: 16px;">
+        <div class="registros-header">
+            <span style="font-weight: 550;">📌 Histórico de pontos</span>
+            <span class="badge-count" id="contadorRegistros">0 registros</span>
+        </div>
+        <div id="listaDinamica" class="lista-registros">
+            <div style="text-align: center; padding: 32px 0; color: #7c9ab3;">Nenhum registro ainda.<br>Adicione seu primeiro horário.</div>
+        </div>
+        <hr>
+        <div style="display: flex; justify-content: flex-end; gap: 14px; flex-wrap: wrap;">
+            <button id="btnExportarPDF" class="btn-outline btn-sm" style="background: white;">📄 Exportar PDF</button>
+            <button id="btnExcluirTudo" class="btn-danger btn-sm">🗑️ Limpar tudo</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ======================== CONFIGURAÇÃO INICIAL ========================
+    const STORAGE_KEY = "organizador_pontos_lista";
+    let registros = [];
+
+    // DOM elements
+    const diaInput = document.getElementById('dia');
+    const mesSelect = document.getElementById('mesSelect');
+    const anoInput = document.getElementById('ano');
+    const horaInput = document.getElementById('hora');
+    const minutoInput = document.getElementById('minuto');
+    const btnAdicionar = document.getElementById('btnAdicionar');
+    const listaDiv = document.getElementById('listaDinamica');
+    const contadorSpan = document.getElementById('contadorRegistros');
+
+    // ----- Feriados fixos nacionais (dia/mês) -----
+    function isFeriado(dia, mesNum, ano) {
+        const feriados = [[1,1], [21,4], [1,5], [7,9], [12,10], [2,11], [15,11], [25,12]];
+        return feriados.some(([d,m]) => d === dia && m === mesNum);
+    }
+
+    // calcular percentual extra e descrição
+    function calcularExtra(dia, mesNum, ano, hora, minuto) {
+        const dataObj = new Date(ano, mesNum-1, dia);
+        const diaSemana = dataObj.getDay();
+        const isSabado = (diaSemana === 6);
+        const isDomingo = (diaSemana === 0);
+        const feriado = isFeriado(dia, mesNum, ano);
+        
+        if (isDomingo || feriado) {
+            return { percent: 100, descricao: "Extra 100% (Domingo/Feriado)" };
+        }
+        if (isSabado) {
+            return { percent: 67, descricao: "Extra 67% (Sábado)" };
+        }
+        const horasDecimal = hora + (minuto / 60);
+        if (horasDecimal >= 17.0) {
+            return { percent: 60, descricao: "Extra 60% (após 17h em dia útil)" };
+        }
+        return { percent: 0, descricao: "Horário regular (sem extra)" };
+    }
+
+    function gerarId() {
+        return Date.now() + '-' + Math.random().toString(36).substr(2, 8);
+    }
+
+    let modoEdicaoId = null;
+
+    function salvarStorage() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+        renderizarLista();
+    }
+
+    function obterMesNumero() {
+        return parseInt(mesSelect.value);
+    }
+
+    function obterNomeMes(mesNum) {
+        const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+        return meses[mesNum-1];
+    }
+
+    function salvarRegistro(event) {
+        if(event) event.preventDefault();
+        let dia = parseInt(diaInput.value);
+        let mesNum = obterMesNumero();
+        let ano = parseInt(anoInput.value);
+        let hora = parseInt(horaInput.value);
+        let minuto = parseInt(minutoInput.value);
+        
+        if (isNaN(dia) || isNaN(ano) || isNaN(hora) || isNaN(minuto)) {
+            alert("Preencha todos os campos corretamente.");
+            return;
+        }
+        if (dia < 1 || dia > 31 || hora < 0 || hora > 23 || minuto < 0 || minuto > 59) {
+            alert("Valores inválidos: dia(1-31), hora(0-23), minuto(0-59)");
+            return;
+        }
+        const diasNoMes = new Date(ano, mesNum, 0).getDate();
+        if (dia > diasNoMes) {
+            alert(`Dia ${dia} inválido para o mês ${obterNomeMes(mesNum)}/${ano}. Máximo ${diasNoMes} dias.`);
+            return;
+        }
+        
+        const extraInfo = calcularExtra(dia, mesNum, ano, hora, minuto);
+        const mesNome = obterNomeMes(mesNum);
+        
+        if (modoEdicaoId !== null) {
+            const index = registros.findIndex(r => r.id === modoEdicaoId);
+            if (index !== -1) {
+                const imagemAntiga = registros[index].imagemBase64 || null;
+                registros[index] = {
+                    ...registros[index],
+                    dia, mesNum, ano, hora, minuto,
+                    mesNome,
+                    extraPercent: extraInfo.percent,
+                    descricaoExtra: extraInfo.descricao,
+                    imagemBase64: imagemAntiga
+                };
+            }
+            modoEdicaoId = null;
+        } else {
+            const novoRegistro = {
+                id: gerarId(),
+                dia, mesNum, ano, hora, minuto,
+                mesNome,
+                extraPercent: extraInfo.percent,
+                descricaoExtra: extraInfo.descricao,
+                imagemBase64: null
+            };
+            registros.unshift(novoRegistro);
+        }
+        salvarStorage();
+        limparFormulario();
+    }
+
+    function limparFormulario() {
+        modoEdicaoId = null;
+        btnAdicionar.innerText = "✓ Registrar ponto";
+    }
+
+    function iniciarEdicao(id) {
+        const registro = registros.find(r => r.id === id);
+        if (!registro) return;
+        modoEdicaoId = id;
+        diaInput.value = registro.dia;
+        mesSelect.value = registro.mesNum;
+        anoInput.value = registro.ano;
+        horaInput.value = registro.hora;
+        minutoInput.value = registro.minuto;
+        btnAdicionar.innerText = "✏️ Atualizar registro";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function excluirRegistro(id) {
+        if (confirm("Remover este registro de ponto?")) {
+            registros = registros.filter(r => r.id !== id);
+            salvarStorage();
+        }
+    }
+
+    function anexarImagemRegistro(id) {
+        const inputFile = document.createElement('input');
+        inputFile.type = 'file';
+        inputFile.accept = 'image/*';
+        inputFile.onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const base64 = ev.target.result;
+                const registro = registros.find(r => r.id === id);
+                if (registro) {
+                    registro.imagemBase64 = base64;
+                    salvarStorage();
+                    alert("📸 Imagem anexada com sucesso!");
+                }
+            };
+            reader.readAsDataURL(file);
+        };
+        inputFile.click();
+    }
+
+    function removerImagemRegistro(id) {
+        const registro = registros.find(r => r.id === id);
+        if (registro && registro.imagemBase64) {
+            if (confirm("Remover imagem anexada?")) {
+                registro.imagemBase64 = null;
+                salvarStorage();
+            }
+        } else {
+            alert("Este registro não possui imagem anexada.");
+        }
+    }
+
+    // ======================== EXPORTAÇÃO PDF CORRIGIDA ========================
+    async function exportarParaPDF() {
+        if (registros.length === 0) {
+            alert("Nenhum registro para exportar. Adicione pontos antes.");
+            return;
+        }
+        
+        // Mostrar indicador de carregamento
+        const btnPDF = document.getElementById('btnExportarPDF');
+        const textoOriginal = btnPDF.innerHTML;
+        btnPDF.innerHTML = "⏳ Gerando PDF...";
+        btnPDF.disabled = true;
+        
+        try {
+            // Criar elemento temporário para gerar PDF
+            const pdfContainer = document.createElement('div');
+            pdfContainer.style.position = 'absolute';
+            pdfContainer.style.top = '-9999px';
+            pdfContainer.style.left = '-9999px';
+            pdfContainer.style.backgroundColor = 'white';
+            pdfContainer.style.padding = '30px';
+            pdfContainer.style.fontFamily = "'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif";
+            pdfContainer.style.color = '#1e2a3e';
+            pdfContainer.style.width = '800px';
+            
+            const dataHoje = new Date().toLocaleDateString('pt-BR');
+            const horaHoje = new Date().toLocaleTimeString('pt-BR');
+            
+            // Construir tabela de registros
+            let tabelaHTML = '';
+            registros.forEach(reg => {
+                const dataStr = `${reg.dia.toString().padStart(2,'0')} ${reg.mesNome} ${reg.ano}`;
+                const horaStr = `${reg.hora.toString().padStart(2,'0')}:${reg.minuto.toString().padStart(2,'0')}`;
+                const extraLabel = reg.extraPercent > 0 ? `${reg.extraPercent}%` : "Normal";
+                const extraDesc = reg.descricaoExtra;
+                tabelaHTML += `
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 10px 8px; text-align: left;">${dataStr}</td>
+                        <td style="padding: 10px 8px; text-align: left;">${horaStr}</td>
+                        <td style="padding: 10px 8px; text-align: left;"><strong>${extraLabel}</strong></td>
+                        <td style="padding: 10px 8px; text-align: left; color: #4a6a86;">${extraDesc}</td>
+                    </tr>
+                `;
+            });
+            
+            pdfContainer.innerHTML = `
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <h1 style="color: #1e5a6b; margin-bottom: 8px; font-size: 24px;">📋 Organizador de Extras</h1>
+                    <p style="color: #527a96; font-size: 12px;">Relatório gerado em ${dataHoje} às ${horaHoje}</p>
+                    <hr style="margin: 20px 0; border: none; border-top: 2px solid #cbdde9;">
+                </div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                    <thead>
+                        <tr style="background: #e9f0f5; border-bottom: 2px solid #cbdde9;">
+                            <th style="padding: 12px 8px; text-align: left;">Data</th>
+                            <th style="padding: 12px 8px; text-align: left;">Horário</th>
+                            <th style="padding: 12px 8px; text-align: left;">Extra</th>
+                            <th style="padding: 12px 8px; text-align: left;">Descrição</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tabelaHTML}
+                    </tbody>
+                </table>
+                <div style="margin-top: 40px; padding-top: 20px; font-size: 9px; text-align: center; color: #7f9cbb; border-top: 1px solid #e2e8f0;">
+                    <p>* Relatório gerado automaticamente pelo Organizador de Extras</p>
+                    <p>Horas extras calculadas: 60% (seg-sex após 17h) | 67% (sábado) | 100% (domingo/feriado)</p>
+                </div>
+            `;
+            
+            document.body.appendChild(pdfContainer);
+            
+            // Carregar a biblioteca html2pdf dinamicamente se não estiver disponível
+            if (typeof html2pdf === 'undefined') {
+                await new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+                    script.onload = resolve;
+                    script.onerror = reject;
+                    document.head.appendChild(script);
+                });
+            }
+            
+            // Configuração do PDF
+            const opt = {
+                margin: [0.5, 0.5, 0.5, 0.5],
+                filename: `extras_organizados_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, letterRendering: true, useCORS: true },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+            
+            await html2pdf().set(opt).from(pdfContainer).save();
+            
+            document.body.removeChild(pdfContainer);
+            
+        } catch (error) {
+            console.error('Erro ao gerar PDF:', error);
+            alert("Erro ao gerar PDF. Tente novamente.");
+        } finally {
+            btnPDF.innerHTML = textoOriginal;
+            btnPDF.disabled = false;
+        }
+    }
+
+    function excluirTudo() {
+        if (confirm("⚠️ ATENÇÃO: Excluir TODOS os registros de ponto? Essa ação é irreversível.")) {
+            registros = [];
+            salvarStorage();
+        }
+    }
+
+    function renderizarLista() {
+        if (!listaDiv) return;
+        if (registros.length === 0) {
+            listaDiv.innerHTML = `<div style="text-align: center; padding: 40px 0; color: #7e9cb5;">📭 Nenhum ponto registrado.<br>Adicione horários com o formulário acima.</div>`;
+            contadorSpan.innerText = `0 registros`;
+            return;
+        }
+        contadorSpan.innerText = `${registros.length} registro${registros.length !== 1 ? 's' : ''}`;
+        let html = '';
+        registros.forEach(reg => {
+            const dataFormatada = `${reg.dia.toString().padStart(2,'0')} ${reg.mesNome} ${reg.ano}`;
+            const horaFormatada = `${reg.hora.toString().padStart(2,'0')}:${reg.minuto.toString().padStart(2,'0')}`;
+            const extraClasse = reg.extraPercent > 0 ? 'extra-badge' : '';
+            const extraTexto = reg.extraPercent > 0 ? `➕ ${reg.extraPercent}% - ${reg.descricaoExtra}` : '⏺ Horário comum';
+            html += `
+                <div class="registro-item" data-id="${reg.id}">
+                    <div class="registro-info">
+                        <div>
+                            <span class="data-hora">📅 ${dataFormatada}  ⏰ ${horaFormatada}</span>
+                            <div class="desc-dia">
+                                <span class="${extraClasse}">${extraTexto}</span>
+                            </div>
+                        </div>
+                    </div>
+                    ${reg.imagemBase64 ? `<div class="image-preview"><img class="thumb-img" src="${reg.imagemBase64}" alt="anexo"><button class="btn-icon btn-sm" data-acao="removeImg" data-id="${reg.id}" style="background:#f0f4f9;">🗑️ imagem</button></div>` : '<div class="image-preview" style="opacity:0.7; font-size:0.7rem;">📎 Nenhuma imagem anexada</div>'}
+                    <div class="registro-acoes">
+                        <button class="btn-outline btn-sm" data-acao="editar" data-id="${reg.id}">✏️ Editar</button>
+                        <button class="btn-danger btn-sm" data-acao="excluir" data-id="${reg.id}">🗑️ Excluir</button>
+                        <button class="btn-outline btn-sm" data-acao="anexarImg" data-id="${reg.id}">🖼️ Anexar/Substituir imagem</button>
+                    </div>
+                </div>
+            `;
+        });
+        listaDiv.innerHTML = html;
+        
+        document.querySelectorAll('[data-acao="editar"]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = btn.getAttribute('data-id');
+                iniciarEdicao(id);
+            });
+        });
+        document.querySelectorAll('[data-acao="excluir"]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = btn.getAttribute('data-id');
+                excluirRegistro(id);
+            });
+        });
+        document.querySelectorAll('[data-acao="anexarImg"]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = btn.getAttribute('data-id');
+                anexarImagemRegistro(id);
+            });
+        });
+        document.querySelectorAll('[data-acao="removeImg"]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = btn.getAttribute('data-id');
+                removerImagemRegistro(id);
+            });
+        });
+    }
+
+    function carregarDadosIniciais() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+            registros = JSON.parse(stored);
+            registros = registros.map(r => ({
+                ...r,
+                mesNome: r.mesNome || obterNomeMes(r.mesNum),
+                extraPercent: r.extraPercent !== undefined ? r.extraPercent : 0,
+                descricaoExtra: r.descricaoExtra || "Horário regular",
+                imagemBase64: r.imagemBase64 || null
+            }));
+        } else {
+            registros = [];
+        }
+        renderizarLista();
+    }
+    
+    function definirValoresPadraoForm() {
+        if (diaInput.value === "") diaInput.value = "1";
+        if (anoInput.value === "") anoInput.value = "2025";
+        if (horaInput.value === "") horaInput.value = "8";
+        if (minutoInput.value === "") minutoInput.value = "0";
+        if (!mesSelect.value) mesSelect.value = "4";
+    }
+
+    btnAdicionar.addEventListener('click', salvarRegistro);
+    document.getElementById('btnExportarPDF')?.addEventListener('click', exportarParaPDF);
+    document.getElementById('btnExcluirTudo')?.addEventListener('click', excluirTudo);
+    
+    definirValoresPadraoForm();
+    carregarDadosIniciais();
+</script>
+</body>
+</html>
